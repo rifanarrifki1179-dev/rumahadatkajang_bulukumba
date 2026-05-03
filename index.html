@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumah Adat Kajang – Tur Virtual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(35px) scale(0.98); filter: blur(3px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes pageLeave {
+      from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      to { opacity: 0; transform: translateY(-35px) scale(0.98); filter: blur(3px); }
+    }
+
+    .page-transition { animation: pageEnter 650ms ease both; }
+    .page-transition.is-leaving { animation: pageLeave 450ms ease both; }
+
+    .page-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0);
+      pointer-events: none;
+      transition: background 450ms ease;
+      z-index: 9999;
+    }
+
+    .page-overlay.is-active { background: rgba(24, 24, 27, 0.22); }
+
+    .pressable {
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .pressable:active { transform: scale(0.97); }
+
+    body.menu-open { overflow: hidden; }
+
+    .side-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 100vh;
+      padding: 110px 24px 24px;
+      background: #f7f1e8;
+      border-right: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 20px 0 50px rgba(120, 53, 15, 0.12);
+      transform: translateX(-100%);
+      transition: transform 350ms ease;
+      z-index: 48;
+      overflow-y: auto;
+    }
+
+    .side-menu.open { transform: translateX(0); }
+
+    .menu-link {
+      display: block;
+      padding: 14px 16px;
+      border-radius: 14px;
+      transition: background 250ms ease, color 250ms ease, transform 250ms ease;
+    }
+
+    .menu-link:hover {
+      background: #fef3c7;
+      color: #92400e;
+      transform: translateX(4px);
+    }
+
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0);
+      pointer-events: none;
+      transition: background 350ms ease;
+      z-index: 40;
+    }
+
+    .menu-backdrop.open {
+      background: rgba(24, 24, 27, 0.22);
+      pointer-events: auto;
+    }
+
+    .carousel-container {
+      position: relative;
+      height: 430px;
+      overflow: hidden;
+    }
+
+    .carousel-card {
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      width: 340px;
+      min-height: 350px;
+      padding: 28px;
+      border-radius: 30px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(255, 255, 255, 0.96);
+      color: #18181b;
+      text-decoration: none;
+      box-shadow: 0 18px 45px rgba(120, 53, 15, 0.10);
+      transition:
+        transform 550ms cubic-bezier(.22, 1, .36, 1),
+        opacity 550ms ease,
+        filter 550ms ease,
+        box-shadow 550ms ease,
+        border-color 550ms ease;
+    }
+
+    .carousel-card h4 {
+      margin-top: 22px;
+      margin-bottom: 14px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .carousel-card p {
+      color: #52525b;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .carousel-card span {
+      display: inline-flex;
+      margin-top: 28px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #b45309;
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 300ms ease, background 300ms ease;
+    }
+
+    .carousel-card .icon-box {
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      background: #fef3c7;
+      font-size: 30px;
+      transition: transform 300ms ease, background 300ms ease;
+    }
+
+    .carousel-card.is-active {
+      transform: translateX(-50%) scale(1);
+      opacity: 1;
+      z-index: 5;
+      filter: blur(0);
+      box-shadow: 0 25px 65px rgba(120, 53, 15, 0.22);
+      border-color: #d97706;
+    }
+
+    .carousel-card:hover {
+      transform: translateX(-50%) scale(1.04);
+      box-shadow: 0 32px 80px rgba(120, 53, 15, 0.28);
+      border-color: #b45309;
+    }
+
+    .carousel-card.is-left {
+      transform: translateX(-145%) scale(0.82) rotateY(10deg);
+      opacity: 0.62;
+      z-index: 3;
+      filter: blur(0.5px);
+    }
+
+    .carousel-card.is-right {
+      transform: translateX(45%) scale(0.82) rotateY(-10deg);
+      opacity: 0.62;
+      z-index: 3;
+      filter: blur(0.5px);
+    }
+
+    .carousel-card.is-hidden {
+      transform: translateX(-50%) scale(0.65);
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+      filter: blur(3px);
+    }
+
+    .carousel-card:hover .icon-box {
+      transform: scale(1.12) rotate(4deg);
+      background: #fde68a;
+    }
+
+    .carousel-card:hover span {
+      background: #92400e;
+      transform: translateY(-3px);
+    }
+
+    @media (max-width: 768px) {
+      .carousel-container { height: 400px; }
+      .carousel-card { width: 280px; min-height: 345px; }
+      .carousel-card.is-left { transform: translateX(-122%) scale(0.75); }
+      .carousel-card.is-right { transform: translateX(22%) scale(0.75); }
+
+      #prevCard,
+      #nextCard {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+      }
+
+      #prevCard { left: -4px; }
+      #nextCard { right: -4px; }
+    }
+
+    @media (max-width: 640px) {
+      .side-menu {
+        width: 260px;
+        padding: 105px 20px 24px;
+      }
+
+      .carousel-container { height: 380px; }
+
+      .carousel-card {
+        width: 260px;
+        min-height: 320px;
+        top: 15px;
+        padding: 20px;
+      }
+
+      .carousel-card h4 {
+        font-size: 18px;
+        margin-top: 16px;
+        margin-bottom: 10px;
+      }
+
+      .carousel-card p {
+        font-size: 13px;
+        line-height: 1.6;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .carousel-container { height: 360px; }
+
+      .carousel-card {
+        width: 240px;
+        min-height: 300px;
+        top: 10px;
+        padding: 16px;
+      }
+
+      .carousel-card h4 { font-size: 16px; }
+      .carousel-card p { font-size: 12px; }
+
+      .carousel-card span {
+        font-size: 11px;
+        padding: 6px 10px;
+      }
+
+      .carousel-card .icon-box {
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-[#f7f1e8] text-zinc-800 antialiased page-transition">
+
+  <header class="sticky top-0 z-50 border-b border-amber-200/70 bg-[#f7f1e8]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button 
+          id="menuBtn"
+          type="button"
+          class="pressable inline-flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-white/80 text-zinc-800 shadow-sm hover:bg-amber-100 transition relative z-50"
+          aria-label="Buka menu"
+        >
+          <span id="menuIcon" class="text-3xl leading-none">☰</span>
+        </button>
+
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-zinc-900">
+            Rumah Adat Kajang
+          </h1>
+          <p class="text-xs tracking-[0.25em] text-amber-700">
+            Bulukumba
+          </p>
+        </div>
+      </div>
+
+      <img 
+        src="assets/images/logo.png" 
+        alt="Logo Lembaga"
+        class="h-12 w-12 object-contain shrink-0"
+      >
+    </div>
+  </header>
+
+  <div id="menuBackdrop" class="menu-backdrop"></div>
+
+  <aside id="mobileMenu" class="side-menu">
+    <nav class="flex flex-col gap-3 text-sm font-semibold text-zinc-700">
+      <a href="#" class="menu-link">Beranda</a>
+      <a href="vtour.html" class="menu-link">Tur Virtual</a>
+      <a href="article.html" class="menu-link">Artikel Matematika</a>
+      <a href="projectivegeometry.html" class="menu-link">Projective Geometry</a>
+      <a href="model.html" class="menu-link">3D Desain</a>
+      <a href="videodrone.html" class="menu-link">Video Drone</a>
+    </nav>
+  </aside>
+
+  <section class="relative min-h-[88vh] flex items-center overflow-hidden">
+    <img
+      src="assets/images/kajang.jpg"
+      alt="Rumah Adat Kajang – tampak atas beranotasi"
+      class="absolute inset-0 h-full w-full object-cover scale-105"
+    />
+
+    <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/75"></div>
+
+    <div class="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full">
+      <div class="max-w-4xl mx-auto text-center text-white py-20">
+        <span class="inline-flex items-center rounded-full border border-amber-300/70 bg-black/10 px-5 py-2 text-xs sm:text-sm uppercase tracking-[0.2em] text-amber-200 shadow-lg mb-6">
+          Rumah Adat Suku Kajang
+        </span>
+
+        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight mb-6">
+          Menjelajahi Rumah Adat Kajang melalui Tur Virtual 360°
+        </h2>
+
+        <p class="max-w-3xl mx-auto text-sm sm:text-base lg:text-lg text-stone-200 leading-7 sm:leading-8 mb-8 text-justify">
+          Jelajahi kompleks Rumah Adat Kajang dalam tur virtual 360°. Bangunan panggung kayu ini berfungsi sebagai balai pertemuan dan pusat kegiatan adat: musyawarah, penerimaan tamu, hingga upacara sakral. Tata ruangnya menonjolkan <em>alun-alun</em> atau halaman tengah, serambi terbuka sebagai ruang transisi, serta atap pelana atau limasan bertumpuk untuk sirkulasi udara tropis.
+        </p>
+
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+          <a href="vtour.html"
+             class="pressable inline-flex items-center justify-center rounded-xl bg-amber-700 px-7 py-3.5 text-sm sm:text-base font-semibold text-white shadow-xl shadow-amber-900/20 transition duration-300 hover:bg-amber-800 hover:-translate-y-0.5">
+            Masuk ke Tur Virtual
+          </a>
+
+          <a href="article.html"
+             class="pressable inline-flex items-center justify-center rounded-xl border border-amber-200 px-7 py-3.5 text-sm sm:text-base font-semibold text-amber-100 transition duration-300 hover:bg-white hover:text-zinc-900">
+            Baca Artikel Matematika
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="py-16 sm:py-20">
+
+    <section class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-14">
+        <p class="text-sm uppercase tracking-[0.25em] text-amber-700 mb-3">
+          Eksplorasi Utama
+        </p>
+
+        <h3 class="text-3xl sm:text-4xl font-bold text-zinc-900 mb-4 leading-tight">
+          Jelajahi Lebih Jauh Rumah Adat Kajang dari Perspektif Matematika
+        </h3>
+
+        <p class="text-zinc-600 leading-7 sm:leading-8 text-justify">
+          Setiap fitur dirancang untuk membantu pengunjung memahami keterkaitan antara budaya Kajang, arsitektur rumah panggung, susunan ruang adat, dan konsep matematika seperti geometri, proporsi, keteraturan ruang, serta relasi visual bangunan.
+        </p>
+      </div>
+
+      <div class="relative max-w-6xl mx-auto">
+        <button id="prevCard"
+          class="absolute left-[-20px] top-1/2 -translate-y-1/2 z-10 h-14 w-14 rounded-full bg-white border border-amber-300 shadow-md text-2xl text-amber-700 hover:bg-amber-100 transition">
+          ‹
+        </button>
+
+        <button id="nextCard"
+          class="absolute right-[-20px] top-1/2 -translate-y-1/2 z-10 h-14 w-14 rounded-full bg-white border border-amber-300 shadow-md text-2xl text-amber-700 hover:bg-amber-100 transition">
+          ›
+        </button>
+
+        <div class="relative overflow-hidden carousel-container">
+          <div id="cardCarousel" class="relative h-full">
+
+            <a href="vtour.html" class="carousel-card" data-index="0">
+              <div class="icon-box">🧭</div>
+              <h4>Tur Virtual</h4>
+              <p>Masuki panorama 360° Rumah Adat Kajang dan jelajahi seluruh titik orientasi.</p>
+              <span>Masuk Tur</span>
+            </a>
+
+            <a href="article.html" class="carousel-card" data-index="1">
+              <div class="icon-box">📘</div>
+              <h4>Artikel Matematika</h4>
+              <p>Pahami konsep geometri, proporsi, dan struktur numerik pada Rumah Adat Kajang.</p>
+              <span>Baca Artikel</span>
+            </a>
+
+            <a href="projectivegeometry.html" class="carousel-card" data-index="2">
+              <div class="icon-box">📐</div>
+              <h4>Projective Geometry</h4>
+              <p>Pelajari Projective Geometry dari Rumah Adat Kajang melalui bentuk dan perspektif bangunannya.</p>
+              <span>Pelajari</span>
+            </a>
+
+            <a href="model.html" class="carousel-card" data-index="3">
+              <div class="icon-box">🏗️</div>
+              <h4>3D Desain</h4>
+              <p>Lihat model 3D Rumah Adat Kajang untuk detail konstruksi autentik.</p>
+              <span>Lihat Model</span>
+            </a>
+
+            <a href="videodrone.html" class="carousel-card" data-index="4">
+              <div class="icon-box">🎥</div>
+              <h4>Video Drone</h4>
+              <p>Tonton video drone Rumah Adat Kajang dari sudut pandang udara.</p>
+              <span>Lihat Video</span>
+            </a>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 mt-20">
+      <div class="rounded-[30px] border border-amber-100 bg-white p-8 shadow-sm max-w-4xl mx-auto">
+        <p class="text-sm uppercase tracking-[0.2em] text-amber-700 mb-3">
+          Tentang Rumah Adat Kajang
+        </p>
+
+        <h3 class="text-3xl sm:text-4xl font-bold text-zinc-900 mb-5 leading-tight">
+          Rumah Adat Kajang sebagai Media Pembelajaran Berbasis Etnomatematika
+        </h3>
+
+        <p class="text-zinc-600 leading-7 sm:leading-8 mb-5 text-justify">
+          <strong>Rumah Adat Kajang</strong> adalah rumah tradisional yang berasal dari suku Kajang di Kabupaten Bulukumba, Provinsi Sulawesi Selatan. Suku Kajang dikenal sebagai masyarakat adat yang masih sangat menjaga kearifan lokal, kesederhanaan, dan hubungan harmonis dengan alam.
+        </p>
+
+        <p class="text-zinc-600 leading-7 sm:leading-8 mb-5 text-justify">
+          Secara budaya, <strong>Rumah Adat Kajang</strong> melambangkan nilai kebersamaan dan kesederhanaan masyarakat adat. Bangunan ini menjadi tempat bermusyawarah, menjalankan upacara adat, serta menerima tamu penting dengan penuh kehormatan. Setiap bagian rumah memiliki fungsi tersendiri, mulai dari <em>serambi depan</em> sebagai area penyambutan, <em>ruang utama</em> untuk kegiatan adat dan keluarga, hingga <em>bagian samping</em> yang menjadi ruang penunjang. Susunan ruang tersebut mencerminkan keseimbangan antara kehidupan sosial dan hubungan dengan alam sekitar.
+        </p>
+
+        <p class="text-zinc-600 leading-7 sm:leading-8 text-justify">
+          Tur virtual ini menampilkan titik-titik orientasi bernomor 0–8 agar pengunjung dapat memahami susunan massa, sirkulasi, dan hubungan antar-ruang: dari akses utama, serambi, koridor penghubung, hingga halaman tengah yang menjadi fokus visual.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-20 bg-zinc-900 text-zinc-300">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between gap-3 text-sm">
+      <p>© 2025 · Tur Virtual Rumah Adat Kajang</p>
+
+      <p>
+        <a 
+          href="https://rifanarrifki1179-dev.github.io/benteng_somba_opu/" 
+          target="_blank"
+          class="text-amber-400 hover:text-amber-300 underline underline-offset-4 transition"
+        >
+          Benteng Somba Opu
+        </a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="pageOverlay" class="page-overlay"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const body = document.body;
+      const overlay = document.getElementById("pageOverlay");
+
+      const menuBtn = document.getElementById("menuBtn");
+      const menuIcon = document.getElementById("menuIcon");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const menuBackdrop = document.getElementById("menuBackdrop");
+
+      if (menuBtn && mobileMenu && menuIcon && menuBackdrop) {
+        menuBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          mobileMenu.classList.toggle("open");
+          menuBackdrop.classList.toggle("open");
+          body.classList.toggle("menu-open");
+
+          menuIcon.textContent = mobileMenu.classList.contains("open") ? "×" : "☰";
+        });
+
+        menuBackdrop.addEventListener("click", () => {
+          mobileMenu.classList.remove("open");
+          menuBackdrop.classList.remove("open");
+          body.classList.remove("menu-open");
+          menuIcon.textContent = "☰";
+        });
+      }
+
+      const cards = document.querySelectorAll(".carousel-card");
+      const prevBtn = document.getElementById("prevCard");
+      const nextBtn = document.getElementById("nextCard");
+
+      let activeIndex = 0;
+
+      function updateCarousel() {
+        cards.forEach((card, index) => {
+          card.classList.remove("is-active", "is-left", "is-right", "is-hidden");
+
+          const total = cards.length;
+          const leftIndex = (activeIndex - 1 + total) % total;
+          const rightIndex = (activeIndex + 1) % total;
+
+          if (index === activeIndex) {
+            card.classList.add("is-active");
+          } else if (index === leftIndex) {
+            card.classList.add("is-left");
+          } else if (index === rightIndex) {
+            card.classList.add("is-right");
+          } else {
+            card.classList.add("is-hidden");
+          }
+        });
+      }
+
+      if (nextBtn && prevBtn && cards.length > 0) {
+        nextBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          activeIndex = (activeIndex + 1) % cards.length;
+          updateCarousel();
+        });
+
+        prevBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          activeIndex = (activeIndex - 1 + cards.length) % cards.length;
+          updateCarousel();
+        });
+
+        cards.forEach((card, index) => {
+          card.addEventListener("click", (e) => {
+            if (index !== activeIndex) {
+              e.preventDefault();
+              e.stopPropagation();
+              activeIndex = index;
+              updateCarousel();
+            }
+          });
+        });
+
+        updateCarousel();
+      }
+
+      const links = document.querySelectorAll('a[href]:not([href^="#"]):not([target="_blank"])');
+
+      links.forEach(link => {
+        link.addEventListener("click", function (e) {
+          const href = this.getAttribute("href");
+
+          if (!href || href.startsWith("javascript:")) return;
+
+          if (this.classList.contains("carousel-card")) {
+            const index = Number(this.dataset.index);
+            if (index !== activeIndex) return;
+          }
+
+          e.preventDefault();
+
+          body.classList.add("is-leaving");
+          if (overlay) overlay.classList.add("is-active");
+
+          setTimeout(() => {
+            window.location.href = href;
+          }, 420);
+        });
+      });
+
+      window.addEventListener("pageshow", () => {
+        body.classList.remove("is-leaving");
+        body.classList.remove("menu-open");
+        if (overlay) overlay.classList.remove("is-active");
+      });
+    });
+  </script>
+
+</body>
+</html>

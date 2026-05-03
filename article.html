@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aspek Matematika dalam Rumah Adat Kajang</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
+
+<style>
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(35px) scale(0.98); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes pageLeave {
+  from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  to { opacity: 0; transform: translateY(-35px) scale(0.98); filter: blur(3px); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes softZoom {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.page-transition { animation: pageEnter 650ms ease both; }
+.page-transition.is-leaving { animation: pageLeave 450ms ease both; }
+
+.page-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0);
+  pointer-events: none;
+  transition: background 450ms ease;
+  z-index: 9999;
+}
+
+.page-overlay.is-active { background: rgba(24, 24, 27, 0.08); }
+
+header { animation: fadeSlideUp 650ms ease both; }
+
+main {
+  animation: fadeSlideUp 850ms ease both;
+  animation-delay: 120ms;
+}
+
+footer {
+  animation: fadeSlideUp 900ms ease both;
+  animation-delay: 180ms;
+}
+
+figure,
+.box,
+#mini-panorama {
+  animation: softZoom 800ms ease both;
+}
+
+.pressable {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.pressable:active { transform: scale(0.97); }
+
+body.menu-open { overflow: hidden; }
+
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 100vh;
+  padding: 110px 24px 24px;
+  background: #f7f1e8;
+  border-right: 1px solid rgba(180, 83, 9, 0.25);
+  box-shadow: 20px 0 50px rgba(120, 53, 15, 0.15);
+  transform: translateX(-100%);
+  transition: transform 350ms ease;
+  z-index: 48;
+}
+
+.side-menu.open { transform: translateX(0); }
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0);
+  pointer-events: none;
+  transition: background 350ms ease;
+  z-index: 40;
+}
+
+.menu-backdrop.open {
+  background: rgba(24, 24, 27, 0.25);
+  pointer-events: auto;
+}
+
+.menu-link {
+  display: block;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-weight: 600;
+  color: #3f3f46;
+  transition: 250ms ease;
+}
+
+.menu-link:hover {
+  background: #fef3c7;
+  color: #92400e;
+  transform: translateX(4px);
+}
+
+.content h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #92400e;
+  border-bottom: 4px solid #b45309;
+  padding-bottom: 10px;
+  margin-top: 45px;
+  margin-bottom: 18px;
+  letter-spacing: 0.5px;
+}
+
+.content h3 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #b45309;
+  border-left: 6px solid #b45309;
+  padding-left: 14px;
+  margin-top: 30px;
+  margin-bottom: 12px;
+}
+
+.content p {
+  font-size: 1.08rem;
+  line-height: 1.9;
+  margin-bottom: 16px;
+  color: #27272a;
+  text-align: justify;
+}
+
+.content ul {
+  margin-left: 24px;
+  margin-bottom: 18px;
+  list-style-type: disc;
+}
+
+.content li {
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.box,
+.concept-source {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-left: 6px solid #b45309;
+  padding: 18px;
+  border-radius: 14px;
+  margin: 18px 0;
+  color: #451a03;
+}
+
+.formula-inline { margin: 20px 0; }
+
+.formula-inline .math {
+  font-size: 1.08rem;
+  margin: 12px 0 18px;
+}
+
+figure { margin: 25px 0; }
+
+figure img {
+  width: 100%;
+  max-width: 760px;
+  display: block;
+  margin: 0 auto;
+  border-radius: 18px;
+  border: 1px solid #f3d19c;
+  box-shadow: 0 16px 35px rgba(120, 53, 15, 0.12);
+  transition: transform 350ms ease, box-shadow 350ms ease;
+}
+
+figure img:hover {
+  transform: scale(1.015);
+  box-shadow: 0 20px 45px rgba(120, 53, 15, 0.2);
+}
+
+.image-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.image-row img {
+  width: 100%;
+  border-radius: 18px;
+  border: 1px solid #f3d19c;
+  box-shadow: 0 16px 35px rgba(120, 53, 15, 0.12);
+}
+
+figcaption {
+  text-align: center;
+  font-size: 0.95rem;
+  color: #92400e;
+  margin-top: 10px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+#mini-panorama {
+  width: 100%;
+  height: 450px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #f3d19c;
+  box-shadow: 0 16px 35px rgba(120, 53, 15, 0.12);
+  margin: 20px 0;
+}
+
+@media (max-width: 640px) {
+  .content h2 { font-size: 1.55rem; }
+  .content h3 { font-size: 1.25rem; }
+  .content p { font-size: 1rem; }
+
+  .image-row {
+    grid-template-columns: 1fr;
+  }
+
+  #mini-panorama { height: 320px; }
+}
+</style>
+</head>
+
+<body class="bg-[#f7f1e8] text-zinc-800 antialiased page-transition">
+
+<header class="sticky top-0 z-50 bg-[#f7f1e8]/95 backdrop-blur-md border-b border-amber-200">
+  <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-4">
+      <button 
+        id="menuBtn" 
+        type="button"
+        class="pressable inline-flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-white/80 text-zinc-800 shadow-sm hover:bg-amber-100 transition relative z-50"
+        aria-label="Buka menu"
+      >
+        <span id="menuIcon" class="text-3xl leading-none">☰</span>
+      </button>
+
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-zinc-900">Rumah Adat Kajang</h1>
+        <p class="text-xs tracking-[0.25em] text-amber-700">Balla’ To Kajang</p>
+      </div>
+    </div>
+
+    <img src="assets/images/logo.png" alt="Logo" class="h-12 w-12 object-contain">
+  </div>
+</header>
+
+<div id="menuBackdrop" class="menu-backdrop"></div>
+
+<aside id="mobileMenu" class="side-menu">
+  <nav class="flex flex-col gap-3 text-sm">
+    <a href="index.html" class="menu-link">Beranda</a>
+    <a href="vtour.html" class="menu-link">Tur Virtual</a>
+    <a href="article.html" class="menu-link">Artikel Matematika</a>
+    <a href="projectivegeometri.html" class="menu-link">Projective Geometry</a>
+    <a href="3dmodel.html" class="menu-link">3D Desain</a>
+    <a href="video.html" class="menu-link">Video Drone</a>
+  </nav>
+</aside>
+
+<main class="max-w-5xl mx-auto px-6 py-12 content">
+
+  <section class="text-center mb-14">
+    <p class="inline-flex items-center justify-center rounded-full border border-amber-500 px-5 py-2 text-sm md:text-base font-semibold tracking-[0.25em] text-amber-800 mb-6 text-center">
+      ETNOMATEMATIKA RUMAH ADAT KAJANG
+    </p>
+
+    <h1 class="text-4xl md:text-6xl font-extrabold text-amber-900 leading-tight mb-6">
+      Aspek Matematika dalam Rumah Adat Kajang
+    </h1>
+
+    <p class="text-lg md:text-xl text-amber-800 max-w-4xl mx-auto leading-relaxed text-center">
+      Kajian keterkaitan antara bentuk arsitektur tradisional dan prinsip matematika pada Rumah Adat Kajang.
+    </p>
+  </section>
+
+  <h2>1. Pendahuluan</h2>
+
+  <p>
+    <strong>Rumah Adat Kajang</strong> atau <em>Balla’ To Kajang</em> merupakan rumah tradisional masyarakat Ammatoa Kajang di Kabupaten Bulukumba, Sulawesi Selatan. Rumah ini tidak hanya memiliki nilai estetika dan filosofis, tetapi juga mengandung penerapan konsep-konsep matematika seperti geometri, simetri, perbandingan, dan pola bilangan yang muncul secara alami.
+  </p>
+
+  <p>
+    Kajian etnomatematika terhadap rumah adat ini membantu memahami bagaimana masyarakat Kajang mengintegrasikan nilai-nilai budaya dan prinsip matematika dalam arsitektur mereka. Prinsip kesederhanaan dan keseimbangan pada Rumah Adat Kajang berkaitan dengan filosofi <em>Pasang ri Kajang</em> yang mengatur kehidupan masyarakat Ammatoa Kajang.
+  </p>
+
+  <p>
+    Struktur rumah panggung yang berbentuk simetris mencerminkan keseimbangan antara manusia dan alam, sedangkan penggunaan bentuk segitiga dan persegi menunjukkan penerapan prinsip geometri dasar dalam arsitektur tradisional.
+  </p>
+
+  <figure>
+    <img src="assets/images/kajang.jpg" alt="Tampak depan Rumah Adat Kajang">
+    <figcaption>
+      Rumah Adat Kajang di Bulukumba yang menunjukkan struktur simetris dan bentuk atap segitiga khas.
+    </figcaption>
+  </figure>
+
+  <h2>2. Konsep Matematika dalam Struktur Rumah Adat Kajang</h2>
+
+  <p>
+    Rumah Adat Kajang terdiri atas beberapa elemen utama, yaitu atap, dinding, tiang, tangga, jendela, dan pintu. Masing-masing bagian tersebut menunjukkan keterkaitan dengan konsep matematika dasar seperti bentuk geometri, simetri, pola berulang, deret bilangan, trigonometri, dan proporsi.
+  </p>
+
+  <h3>2.A Atap Segitiga Sama Kaki</h3>
+  <p class="concept-source">
+    <strong>Ditemukan pada:</strong> bagian atap Rumah Adat Kajang.
+  </p>
+
+  <p>
+    Bagian atap pada Rumah Adat Kajang berbentuk <strong>segitiga sama kaki</strong> dengan bagian tengah yang menjulang tinggi. Selain berfungsi melindungi rumah dari panas dan hujan, bentuk ini menunjukkan penerapan konsep geometri bidang dan trigonometri.
+  </p>
+
+  <p>
+    Struktur segitiga melambangkan keseimbangan dan kesederhanaan yang menjadi nilai utama masyarakat Ammatoa Kajang.
+  </p>
+
+  <div class="image-row">
+    <img src="assets/images/atap1.jpg" alt="Atap Kajang tampak depan">
+    <img src="assets/images/atap2.jpg" alt="Atap Kajang sisi samping">
+  </div>
+
+  <div class="formula-inline">
+    <p><strong>Luas bidang atap:</strong></p>
+    <p class="math">$$L = \frac{1}{2} \times a \times t$$</p>
+
+    <div class="box">
+      <p><strong>Contoh perhitungan:</strong></p>
+      <p>Misalnya alas atap 6 meter dan tinggi 3 meter, maka:</p>
+      <p class="math">$$L = \frac{1}{2} \times 6 \times 3 = 9\,m^2$$</p>
+    </div>
+
+    <p><strong>Sisi miring atap:</strong></p>
+    <p class="math">$$s = \sqrt{\left(\frac{a}{2}\right)^2 + t^2}$$</p>
+
+    <div class="box">
+      <p>Dengan \(a = 6\) meter dan \(t = 3\) meter, maka sisi miring atap adalah:</p>
+      <p class="math">$$s = \sqrt{3^2 + 3^2} = 4{,}24\,m$$</p>
+    </div>
+
+    <p><strong>Kemiringan atap:</strong></p>
+    <p class="math">$$\tan(\theta) = \frac{t}{\frac{a}{2}} = 1$$</p>
+    <p class="math">$$\theta = 45^\circ$$</p>
+  </div>
+
+  <p>
+    Sudut 45° memungkinkan air hujan mengalir cepat tanpa masuk ke rumah. Secara budaya, segitiga yang mengarah ke atas melambangkan keseimbangan hubungan antara manusia, alam, dan Sang Pencipta.
+  </p>
+
+  <h3>2.B Dinding Persegi Panjang</h3>
+  <p class="concept-source">
+    <strong>Ditemukan pada:</strong> dinding Rumah Adat Kajang.
+  </p>
+
+  <p>
+    Dinding rumah adat Kajang terbuat dari papan kayu yang disusun sejajar secara vertikal, membentuk bidang <strong>persegi panjang</strong>. Setiap papan memiliki ukuran dan jarak yang konsisten, mencerminkan penerapan konsep simetri, kesebangunan, dan pola berulang.
+  </p>
+
+  <div class="image-row">
+    <img src="assets/images/dinding1.jpg" alt="Dinding Rumah Adat Kajang 1">
+    <img src="assets/images/dinding2.jpg" alt="Dinding Rumah Adat Kajang 2">
+  </div>
+
+  <div class="formula-inline">
+    <p><strong>Luas bidang dinding:</strong></p>
+    <p class="math">$$L = p \times l$$</p>
+
+    <div class="box">
+      <p><strong>Contoh perhitungan:</strong></p>
+      <p>Misalnya panjang 4 meter dan tinggi 3 meter, maka luas satu bidang dinding adalah:</p>
+      <p class="math">$$L = 4 \times 3 = 12\,m^2$$</p>
+      <p>Bila rumah memiliki dua sisi dinding identik, maka luas totalnya adalah:</p>
+      <p class="math">$$2 \times 12 = 24\,m^2$$</p>
+    </div>
+  </div>
+
+  <p>
+    Pola papan yang disusun berulang dapat dijelaskan menggunakan konsep deret aritmetika dan pola pengulangan.
+  </p>
+
+  <h3>2.C Tiang Penyangga</h3>
+  <p class="concept-source">
+    <strong>Ditemukan pada:</strong> tiang utama Rumah Adat Kajang.
+  </p>
+
+  <p>
+    Tiang-tiang kayu menjadi elemen utama penopang struktur rumah adat Kajang. Tiang ini disusun sejajar dengan jarak yang sama, memperlihatkan penerapan konsep <strong>barisan bilangan</strong> dan <strong>simetri</strong>. Biasanya rumah Kajang memiliki 16 tiang yang terbagi dalam empat baris sejajar.
+  </p>
+
+  <div class="image-row">
+    <img src="assets/images/tiang2.jpg" alt="Tiang Rumah Adat Kajang">
+  </div>
+
+  <div class="formula-inline">
+    <p>Jika jarak antar tiang dilambangkan dengan \(s\) dan jumlah tiang \(n\), maka panjang rumah dapat dihitung dengan:</p>
+    <p class="math">$$P = (n - 1) \times s$$</p>
+
+    <div class="box">
+      <p><strong>Contoh perhitungan:</strong></p>
+      <p>Jika terdapat 7 tiang dengan jarak antar tiang 2 meter, maka:</p>
+      <p class="math">$$P = (7 - 1) \times 2 = 12\,m$$</p>
+    </div>
+  </div>
+
+  <p>
+    Jumlah tiang ganjil seperti 5, 7, dan 9 melambangkan keseimbangan antara manusia, alam, dan leluhur.
+  </p>
+
+  <h3>2.D Tangga</h3>
+  <p class="concept-source">
+    <strong>Ditemukan pada:</strong> tangga Rumah Adat Kajang.
+  </p>
+
+  <p>
+    Tangga rumah adat Kajang berfungsi sebagai penghubung antara tanah dan lantai rumah panggung. Jumlah anak tangga biasanya ganjil, seperti 5 atau 7, yang melambangkan keseimbangan antara manusia, alam, dan spiritualitas.
+  </p>
+
+  <div class="image-row">
+    <img src="assets/images/tangga1.jpg" alt="Tangga Rumah Adat Kajang 1">
+    <img src="assets/images/tangga2.jpg" alt="Tangga Rumah Adat Kajang 2">
+  </div>
+
+  <div class="formula-inline">
+    <p>
+      Tangga menyerupai susunan <strong>segitiga siku-siku berulang</strong>, di mana setiap anak tangga memiliki alas, tinggi, dan sisi miring.
+    </p>
+
+    <p><strong>Rumus sisi miring:</strong></p>
+    <p class="math">$$m^2 = a^2 + t^2$$</p>
+  </div>
+
+  <h3>2.E Jendela Persegi Panjang</h3>
+  <p class="concept-source">
+    <strong>Ditemukan pada:</strong> jendela Rumah Adat Kajang.
+  </p>
+
+  <p>
+    Jendela pada Rumah Adat Kajang berbentuk <strong>persegi panjang vertikal</strong> dan ditempatkan secara simetris di sisi kiri dan kanan bangunan. Penempatan simetris ini menunjukkan konsep refleksi atau simetri lipat dalam geometri.
+  </p>
+
+  <div class="image-row">
+    <img src="assets/images/jendela1.jpg" alt="Jendela Rumah Adat Kajang 1">
+    <img src="assets/images/jendela2.jpg" alt="Jendela Rumah Adat Kajang 2">
+  </div>
+
+  <div class="formula-inline">
+    <p><strong>Luas jendela:</strong></p>
+    <p class="math">$$L = p \times l$$</p>
+
+    <div class="box">
+      <p><strong>Contoh perhitungan:</strong></p>
+      <p>Misalnya tinggi jendela 1,2 m dan lebar 0,6 m, maka:</p>
+      <p class="math">$$L = 1{,}2 \times 0{,}6 = 0{,}72\,m^2$$</p>
+    </div>
+  </div>
+
+  <p>
+    Susunan kisi vertikal jendela juga menunjukkan konsep translasi dan pola berulang yang menjaga sirkulasi udara.
+  </p>
+
+  <h3>2.F Pintu atau Laleng</h3>
+  <p class="concept-source">
+    <strong>Ditemukan pada:</strong> pintu Rumah Adat Kajang.
+  </p>
+
+  <p>
+    Pintu rumah adat Kajang disebut <em>laleng</em>. Pintu ini memiliki ukuran kecil dan rendah. Siapa pun yang masuk harus menundukkan kepala terlebih dahulu sebagai simbol kerendahan hati dan rasa hormat.
+  </p>
+
+  <div class="image-row">
+    <img src="assets/images/pintu2.jpg" alt="Pintu Rumah Adat Kajang">
+  </div>
+
+  <div class="formula-inline">
+    <p>
+      Secara matematis, pintu berbentuk persegi panjang sehingga dapat dihitung luas dan kelilingnya.
+    </p>
+
+    <p class="math">$$L = p \times l$$</p>
+    <p class="math">$$K = 2(p + l)$$</p>
+
+    <div class="box">
+      <p><strong>Contoh perhitungan:</strong></p>
+      <p>Misalnya tinggi pintu 1,5 m dan lebar 0,7 m, maka:</p>
+      <p class="math">$$L = 1{,}5 \times 0{,}7 = 1{,}05\,m^2$$</p>
+      <p class="math">$$K = 2(1{,}5 + 0{,}7) = 4{,}4\,m$$</p>
+    </div>
+
+    <p><strong>Rasio antara tinggi dan lebar pintu:</strong></p>
+    <p class="math">$$R = \frac{p}{l} = 1{,}875$$</p>
+  </div>
+
+  <h2>3. Panorama 360° Rumah Adat Kajang</h2>
+
+  <p>
+    Jelajahi panorama berikut untuk melihat struktur dan tata ruang Rumah Adat Kajang dari berbagai sudut pandang.
+  </p>
+
+  <div id="mini-panorama"></div>
+
+  <h2>4. Kesimpulan</h2>
+
+  <p>
+    Rumah Adat Kajang merupakan wujud integrasi antara matematika dan budaya. Setiap elemen bangunan memuat penerapan konsep-konsep matematika seperti geometri, simetri, pola berulang, deret bilangan, trigonometri, dan proporsi.
+  </p>
+
+  <p>
+    Di balik struktur tersebut tersimpan makna filosofis tentang keseimbangan, kesederhanaan, dan harmoni antara manusia, alam, dan Sang Pencipta. Oleh karena itu, Rumah Adat Kajang dapat dimanfaatkan sebagai sumber belajar etnomatematika yang kontekstual dan bermakna.
+  </p>
+
+  <h2>5. Daftar Pustaka</h2>
+
+  <ul>
+    <li>Amiruddin, S. (2019). <em>Tanda dan simbol arsitektural rumah tradisional Kajang di Kabupaten Bulukumba, Sulawesi Selatan</em> [Tesis, Universitas Gadjah Mada]. Repositori UGM.</li>
+    <li>Arifin, A. A., & Wahyuni, A. (2020). <em>Arsitektur rumah tradisional suku Kajang di Provinsi Sulawesi Selatan</em>. Jurnal Mozaik Humaniora, 20(2), 89–98.</li>
+    <li>Kadir, N., & Lathifah, S. (2022). <em>Studi etnografi nilai falsafah Pasang ri Kajang dalam kehidupan masyarakat adat Ammatoa Kajang</em>. Jurnal Humaniora Culture and Justice, 7(1), 45–56.</li>
+    <li>Sari, D. P., & Mulyana, E. (2021). <em>Identifikasi etnomatematika pada rumah adat Kajang Lako di Jambi</em>. Prosiding Seminar Nasional Pendidikan Matematika, 5(1), 134–142.</li>
+  </ul>
+
+</main>
+
+<footer class="mt-20 bg-zinc-900 text-zinc-300">
+  <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between gap-3 text-sm">
+    <p>© 2025 · Aspek Matematika Rumah Adat Kajang</p>
+
+    <p>
+      <a 
+        href="https://rifanarrifki1179-dev.github.io/benteng_somba_opu/" 
+        target="_blank"
+        class="text-amber-400 hover:text-amber-300 underline underline-offset-4 transition"
+      >
+        Benteng Somba Opu
+      </a>
+    </p>
+  </div>
+</footer>
+
+<div id="pageOverlay" class="page-overlay"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const body = document.body;
+  const overlay = document.getElementById("pageOverlay");
+  const menuBtn = document.getElementById("menuBtn");
+  const menuIcon = document.getElementById("menuIcon");
+  const mobileMenu = document.getElementById("mobileMenu");
+  const menuBackdrop = document.getElementById("menuBackdrop");
+
+  if (menuBtn && mobileMenu && menuIcon && menuBackdrop) {
+    menuBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      mobileMenu.classList.toggle("open");
+      menuBackdrop.classList.toggle("open");
+      body.classList.toggle("menu-open");
+
+      menuIcon.textContent = mobileMenu.classList.contains("open") ? "×" : "☰";
+    });
+
+    menuBackdrop.addEventListener("click", () => {
+      mobileMenu.classList.remove("open");
+      menuBackdrop.classList.remove("open");
+      body.classList.remove("menu-open");
+      menuIcon.textContent = "☰";
+    });
+  }
+
+  const links = document.querySelectorAll('a[href]:not([href^="#"]):not([target="_blank"])');
+
+  links.forEach(link => {
+    link.addEventListener("click", function (e) {
+      const href = this.getAttribute("href");
+      if (!href || href.startsWith("javascript:")) return;
+
+      e.preventDefault();
+
+      body.classList.add("is-leaving");
+      if (overlay) overlay.classList.add("is-active");
+
+      setTimeout(() => {
+        window.location.href = href;
+      }, 420);
+    });
+  });
+
+  window.addEventListener("pageshow", () => {
+    body.classList.remove("is-leaving");
+    body.classList.remove("menu-open");
+    if (overlay) overlay.classList.remove("is-active");
+  });
+
+  if (typeof pannellum !== "undefined") {
+    pannellum.viewer("mini-panorama", {
+      type: "equirectangular",
+      panorama: "assets/360_images/depan rumah.jpg",
+      autoLoad: true,
+      showZoomCtrl: true,
+      compass: false,
+      hfov: 180,
+      pitch: 10,
+      yaw: 0
+    });
+  }
+});
+</script>
+
+</body>
+</html>
